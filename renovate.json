@@ -1,0 +1,39 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": [
+		"config:recommended",
+		"docker:pinDigests",
+		":semanticCommitTypeAll(deps)",
+		":semanticCommitScopeDisabled"
+	],
+	"semanticCommits": "enabled",
+	"rebaseWhen": "behind-base-branch",
+	"packageRules": [
+		{
+			"matchDatasources": [ "docker" ],
+			"matchPackageNames": [ "golang" ],
+			"matchUpdateTypes": [ "major" ],
+			"enabled": false,
+			"description": "Go: take new minor releases (1.27 -> 1.28), never a new major."
+		},
+		{
+			"matchDatasources": [ "docker" ],
+			"matchPackageNames": [ "mariadb" ],
+			"matchUpdateTypes": [ "major", "minor" ],
+			"enabled": false,
+			"description": "mariadb stays on the 11.4 LTS series (supported until 2029), the line closest to what the extensions test against. Digest updates (rebuilt base image with OS security fixes) still come in; moving to the next LTS series is done by hand."
+		},
+		{
+			"matchFileNames": [ "tests/**" ],
+			"matchPackageNames": [ "mysql" ],
+			"matchUpdateTypes": [ "major", "minor" ],
+			"enabled": false,
+			"description": "The MySQL version in the test fixtures is pinned deliberately (the MediaWiki release is a build argument, see tests/Dockerfile)."
+		},
+		{
+			"matchManagers": [ "github-actions" ],
+			"matchPackageNames": [ "docker/**" ],
+			"groupName": "docker-actions"
+		}
+	]
+}
