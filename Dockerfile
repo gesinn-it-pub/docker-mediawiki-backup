@@ -36,6 +36,6 @@ RUN chmod +x /usr/local/bin/* && \
     printf '%s\n' '[client]' 'skip-ssl' > /etc/mysql/conf.d/backup-client.cnf && \
     restic version
 
-ENV MEDIAWIKI_BACKUP_VERSION=2.7.0
+ENV MEDIAWIKI_BACKUP_VERSION=2.8.0
 
 ENTRYPOINT [ "" ]

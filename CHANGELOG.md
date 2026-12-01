@@ -7,6 +7,8 @@ Versions before 2.3.0 are documented in the GitHub releases only.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-01
+
 ### Changed
 
 - Dependency updates are now handled by Renovate instead of Dependabot.
