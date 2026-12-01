@@ -4,11 +4,11 @@ WORKDIR /build
 RUN go build .
 
 
-# restic from its official image instead of the (old) distribution package. Dependabot keeps this line current.
+# restic from its official image instead of the (old) distribution package. Renovate keeps this line current.
 FROM restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510 AS restic
 
 
-FROM mariadb:10.10
+FROM mariadb:11.4
 
 RUN apt update && \
     apt install bzip2 curl -y && \
@@ -23,9 +23,17 @@ COPY create create-logs restore repair /usr/local/bin/
 COPY --from=builder /build/docker-mediawiki-backup /usr/local/bin/
 COPY --from=restic /usr/bin/restic /usr/local/bin/restic
 
+# mariadb 11 images no longer ship the mysql* command names the scripts use (symlinked below) and their client
+# requires TLS with a verified certificate by default, which fails against wiki databases without TLS or with
+# self-signed certificates. The image therefore keeps the behaviour of earlier versions (no TLS by default);
+# mount a client config file to require it, see the README.
 RUN chmod +x /usr/local/bin/* && \
     ln -s /usr/local/bin/create /usr/local/bin/backup && \
     mkdir /backup && \
+    ln -s "$(command -v mariadb)" /usr/local/bin/mysql && \
+    ln -s "$(command -v mariadb-dump)" /usr/local/bin/mysqldump && \
+    ln -s "$(command -v mariadb-check)" /usr/local/bin/mysqlcheck && \
+    printf '%s\n' '[client]' 'skip-ssl' > /etc/mysql/conf.d/backup-client.cnf && \
     restic version
 
 ENV MEDIAWIKI_BACKUP_VERSION=2.7.0

@@ -7,6 +7,15 @@ Versions before 2.3.0 are documented in the GitHub releases only.
 
 ## [Unreleased]
 
+### Changed
+
+- Dependency updates are now handled by Renovate instead of Dependabot.
+- The base image is now `mariadb:11.4` (LTS, Ubuntu 24.04) instead of the end-of-life `mariadb:10.10`, which no longer
+  received rebuilds and carried outdated system packages and a vulnerable `gosu`. The database client of this version
+  requires TLS by default; the image keeps the previous behaviour (no TLS) through a client config file and documents
+  how to require TLS again (see "Database connection and TLS" in the README). The `mysql`, `mysqldump` and
+  `mysqlcheck` commands are provided as links to their `mariadb` counterparts.
+
 ## [2.7.0] - 2026-11-01
 
 ### Added

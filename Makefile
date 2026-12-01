@@ -8,7 +8,7 @@ GH_TOKEN := $(or $($(GH_TOKEN_VAR)),$(GH_API_TOKEN))
 VERSION = `sed -n -e 's/^ENV MEDIAWIKI_BACKUP_VERSION=//p' Dockerfile`
 
 # Go toolchain: single source of truth is the builder stage of the Dockerfile
-# (kept current by Dependabot). Override to test other versions, e.g.
+# (kept current by Renovate). Override to test other versions, e.g.
 # "make test-unit GO_VERSION=1.26".
 GO_VERSION ?= $(shell sed -n 's/^FROM golang:\([0-9.]*\) AS builder/\1/p' Dockerfile)
 GO_RUN = docker run --rm -v "$(CURDIR)/backup-service":/src -w /src golang:$(GO_VERSION)

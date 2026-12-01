@@ -221,7 +221,7 @@ environment:
 ```
 
 The restic repository must exist already (`restic init`); the service does not create it. The image contains restic
-0.19.1, taken from the official `restic/restic` image and kept current by Dependabot. The entrypoint of the image is
+0.19.1, taken from the official `restic/restic` image and kept current by Renovate. The entrypoint of the image is
 empty, so restic can be called directly, for example to initialize the repository:
 ```shell
 > docker run --rm --env-file restic.env --entrypoint restic <image> init
@@ -299,6 +299,22 @@ services:
       to the docker-compose run command via -e GH_API_TOKEN=<your token>
 ```
 
+
+## Database connection and TLS
+
+The image is based on `mariadb:11.4`, whose client requires TLS with a verified server certificate by default. That
+fails against wiki databases without TLS or with self-signed certificates (MySQL 8 creates one itself). To keep the
+behaviour of earlier versions, the image configures the client without TLS (`skip-ssl`) in
+`/etc/mysql/conf.d/backup-client.cnf`. The traffic to the database is then unencrypted, so use it only on a trusted
+network. To require TLS with certificate verification, mount a client config file that is read after it, for example
+`/etc/mysql/conf.d/zz-tls.cnf`:
+
+```
+[client]
+ssl
+ssl-verify-server-cert
+ssl-ca=/path/to/ca.pem
+```
 
 ## Releasing
 
