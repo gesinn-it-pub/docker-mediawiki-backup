@@ -1,4 +1,4 @@
-FROM golang:1.27 AS builder
+FROM golang:1.27@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS builder
 COPY ./backup-service /build
 WORKDIR /build
 RUN go build .
@@ -8,7 +8,7 @@ RUN go build .
 FROM restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510 AS restic
 
 
-FROM mariadb:11.4
+FROM mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
 
 RUN apt update && \
     apt install bzip2 curl -y && \
